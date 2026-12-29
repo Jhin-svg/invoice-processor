@@ -3,10 +3,10 @@
 Reads Arabic and English invoices, checks them with normal code, and sends doubtful ones to a
 person. Nothing doubtful is saved as final.
 
-**Status:** step 1 of 4 is done. The test invoices exist. Nothing reads them yet.
+**Status:** the test invoices, extraction and checks are built. The review page comes next.
 
 1. **Test invoices** (done): 60 fake invoices with an answer key
-2. Extraction and checks
+2. **Extraction and checks** (done): text PDFs only, scans go straight to review
 3. Review page
 4. Accuracy tests, then scans
 
@@ -22,6 +22,7 @@ flowchart LR
 ```
 
 The AI only reads. It never decides whether an invoice is correct.
+[How the checks work](docs/02-extraction-and-checks.md).
 
 ## The test invoices
 
@@ -34,16 +35,26 @@ Every company, person and number is invented. [What is in them and why](docs/01-
 
 ## Run it on a Mac
 
-You only need this to rebuild or check the invoices. The PDFs are already in `data/`.
-
 ```sh
 brew install python@3.13 poppler
 python3.13 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-playwright install chromium
 
-python -m testdata.check   # test the files against the answer keys
-python -m testdata         # rebuild the files
+python -m processor.check                    # test the checks: free, no key needed
 ```
+
+Reading invoices needs an [Anthropic API key](https://platform.claude.com/settings/keys) in a file
+called `.env`, as `ANTHROPIC_API_KEY=your-key`. Git ignores that file.
+
+```sh
+python -m processor data/practice            # read, check and store each invoice
+python -m processor.compare data/practice    # score the results against the answer key
+```
+
+Results are kept in `invoices.db`. Invoices that are already stored are skipped, so delete that
+file to start again.
+
+To rebuild the test invoices, run `playwright install chromium`, then `python -m testdata` and
+`python -m testdata.check`.
 
 The fonts in `assets/fonts/` (Amiri and Noto Sans) come with their OFL licences.

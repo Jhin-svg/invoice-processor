@@ -3,3 +3,4 @@ __pycache__/
 .env
 .DS_Store
 real-data/
+invoices.db
