@@ -36,6 +36,16 @@ The first run on 26 text invoices that were kept aside while building (code vers
 | Good invoices flagged by mistake | 0 of 8 | up to 31% |
 | Fields read correctly | 509 of 512 | |
 
+Scans always go to a person, so they are scored apart. Over all 7 scans (code version `9c06b19`):
+
+| | Fields right | Left empty | Wrong |
+|---|---|---|---|
+| 4 clear scans | 80 of 80 | 0 | 0 |
+| 3 blurry scans | 53 of 66 | 3 | 10 |
+
+On blurry scans the AI usually guessed instead of leaving a field empty. On one of them, a wrong
+supplier name passed every check.
+
 The invoices are fake, share one layout, and only contain kinds of problem that we planned for, so
 expect lower numbers on real ones. [The latest results](docs/results.md) include scans and everything
 that was misread. [How they are measured](docs/04-accuracy.md), and [why scans always go to a

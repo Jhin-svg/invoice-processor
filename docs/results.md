@@ -1,6 +1,6 @@
 # Results
 
-Measured on 2026-12-29 with claude-haiku-5-5, code version `8be2742`. Written by `python -m processor.report`.
+Measured on 2026-12-29 with claude-haiku-5-5, code version `9c06b19`. Written by `python -m processor.report`.
 
 These are fake invoices with one layout, so expect lower numbers on real ones. The last column is the highest true rate that still fits the result, with 95% confidence. The more invoices are tested, the closer it gets to the result.
 
@@ -11,9 +11,9 @@ These are fake invoices with one layout, so expect lower numbers on real ones. T
 | Bad invoices missed | 0 of 18 | up to 15% |
 | Good invoices flagged by mistake | 0 of 8 | up to 31% |
 
-Fields read correctly: 509 of 512 (99.4%).
+Fields read correctly: 511 of 512 (99.8%).
 
-4 scans went straight to review and are not part of these numbers.
+Scans are not part of these numbers.
 
 | Kind of invoice | Should be | Decided correctly |
 |---|---|---|
@@ -33,8 +33,27 @@ Fields read correctly: 509 of 512 (99.4%).
 Misread:
 
 - `invoice-37.pdf line 1 description: read ['Tester paper strips (pack)', 'شرائط اختبار العطر )رزمة('], printed ['Tester paper strips (pack)', 'شرائط اختبار العطر (رزمة)']`
-- `invoice-48.pdf line 1 description: read ['Printed bottle labels (roll of 500)', 'ملصقات قوارير مطبوعة )لفة من 500('], printed ['Printed bottle labels (roll of 500)', 'ملصقات قوارير مطبوعة (لفة من 500)']`
-- `invoice-48.pdf line 2 description: read ['Gift box stickers (sheet set)', 'ملصقات علب الهدايا )طقم('], printed ['Gift box stickers (sheet set)', 'ملصقات علب الهدايا (طقم)']`
+
+### Scans
+
+Every scan goes to a person. "Unnoticed" counts scans with a wrong value that no check found, so only a careful person would see it.
+
+| | Scans | Fields right | Left empty | Wrong | Unnoticed |
+|---|---|---|---|---|---|
+| Clear | 2 | 36 of 36 | 0 | 0 | 0 of 2 |
+| Blurry | 2 | 28 of 40 | 3 | 9 | 0 of 2 |
+
+Blurry, wrong values:
+
+- `invoice-34.pdf issue_date: read 2026-06-28, printed 2026-07-28`
+- `invoice-34.pdf line 1 quantity: read 256, printed 294`
+- `invoice-34.pdf line 2 description: read ['كرسي مكتب'], printed ['كيس مخملي']`
+- `invoice-36.pdf supplier: read ['Oudvehicle Oils Co.', 'شركة أوديهيكل للزيوت العطرية'], printed ['Oudwhistle Oils Co.', 'شركة أودويسل للزيوت العطرية']`
+- `invoice-36.pdf number: read OW-2026-0031, printed OW-2026-0631`
+- `invoice-36.pdf due_date: read 2027-01-04, printed 2027-01-06`
+- `invoice-36.pdf line 1 quantity: read 5, printed 6`
+- `invoice-36.pdf line 1 line_total: read 50.720, printed 60.720`
+- `invoice-36.pdf line 3 description: read ['Oud al blend (100 ml)', 'عطر عود خليط (100 مل)'], printed ['Oud oil blend (100 ml)', 'خلطة دهن العود (100 مل)']`
 
 ## Practice set: used while building
 
@@ -45,7 +64,7 @@ Misread:
 
 Fields read correctly: 540 of 542 (99.6%).
 
-3 scans went straight to review and are not part of these numbers.
+Scans are not part of these numbers.
 
 | Kind of invoice | Should be | Decided correctly |
 |---|---|---|
@@ -66,3 +85,16 @@ Misread:
 
 - `invoice-15.pdf line 1 description: read ['Fixative solution (1 L)', 'محلول مثبت للعطر )1 لتر('], printed ['Fixative solution (1 L)', 'محلول مثبت للعطر (1 لتر)']`
 - `invoice-15.pdf line 2 description: read ["Perfumer's alcohol base (20 L)", 'كحول أساس للعطور )20 لتًرا('], printed ["Perfumer's alcohol base (20 L)", 'كحول أساس للعطور (20 لترًا)']`
+
+### Scans
+
+Every scan goes to a person. "Unnoticed" counts scans with a wrong value that no check found, so only a careful person would see it.
+
+| | Scans | Fields right | Left empty | Wrong | Unnoticed |
+|---|---|---|---|---|---|
+| Clear | 2 | 44 of 44 | 0 | 0 | 0 of 2 |
+| Blurry | 1 | 25 of 26 | 0 | 1 | 1 of 1 |
+
+Blurry, wrong values:
+
+- `invoice-28.pdf supplier: read ['Glassmarquill Glass Trading'], printed ['Glimmerquill Glass Trading']`
