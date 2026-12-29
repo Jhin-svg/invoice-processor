@@ -12,19 +12,21 @@ from .pdf_text import PdfText
 
 PRICE_IN, PRICE_OUT = 0.10, 0.50  # dollars per million tokens, Claude Haiku 5.5, December 2026
 
+SCAN = Problem("scan", "This is a scan. Compare every value with the picture, because no check can do that.")
+
 
 def process(connection, path, read):
     """Take one PDF from start to finish. `read` is the function that returns the form."""
     text = PdfText.read(path)
-    if text.is_empty():
-        problems = [Problem("scan", "This is a scan, so a person has to type in the values.")]
-        return store.add(connection, str(path), None, problems), problems
+    # A scan never becomes final by itself, even if every other check passes: there is no text to
+    # compare with, so a misread name or date would go unnoticed.
+    problems = [SCAN] if text.is_empty() else []
     try:
         invoice = read(path)
     except ExtractionFailed as error:
-        problems = [Problem("extraction_failed", str(error))]
+        problems.append(Problem("extraction_failed", str(error)))
         return store.add(connection, str(path), None, problems), problems
-    problems = find_problems(invoice, text, store.others(connection))
+    problems += find_problems(invoice, text, store.others(connection))
     return store.add(connection, str(path), invoice, problems), problems
 
 

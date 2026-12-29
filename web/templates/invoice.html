@@ -64,6 +64,9 @@
       </div>
       {% if open %}
       <div class="decide">
+        {% if is_scan %}
+        <label class="tick"><input type="checkbox" name="compared"> I compared every value with the picture</label>
+        {% endif %}
         <button name="action" value="save">Save corrections</button>
         <p>Runs the checks again. The invoice becomes final only if they pass.</p>
         <label class="note"><span>Note, needed for the two choices below</span>

@@ -3,13 +3,13 @@
 Reads Arabic and English invoices, checks them with normal code, and sends doubtful ones to a
 person. Nothing doubtful is saved as final.
 
-**Status:** you can read, check, review and score invoices. Reading scans comes next.
+**Status:** all five steps are built.
 
 1. **Test invoices** (done): 60 fake invoices with an answer key
-2. **Extraction and checks** (done): text PDFs only, scans go straight to review
+2. **Extraction and checks** (done): the AI reads, code checks
 3. **Review page** (done): correct, approve or reject, with a history
 4. **Accuracy tests** (done): scored on invoices kept aside while building
-5. Reading scans
+5. **Scans** (done): the AI fills in the form, and a person always compares it
 
 ## How it will work
 
@@ -18,7 +18,7 @@ flowchart LR
     PDF[Invoice PDF] --> AI[AI reads the page<br>and fills in a form]
     AI --> C{Checks in<br>normal code}
     C -->|all pass| F[(Final)]
-    C -->|any fail| R[Review page<br>with the reason]
+    C -->|any fail,<br>or it is a scan| R[Review page<br>with the reason]
     R -->|corrected or approved| F
 ```
 
@@ -28,8 +28,18 @@ The AI only reads. It never decides whether an invoice is correct.
 
 ## Results
 
-[Results on both sets](docs/results.md), including what failed, and
-[how they are measured](docs/04-accuracy.md).
+The first run on 26 text invoices that were kept aside while building (code version `8be2742`):
+
+| | Result | True rate could be |
+|---|---|---|
+| Bad invoices missed | 0 of 18 | up to 15% |
+| Good invoices flagged by mistake | 0 of 8 | up to 31% |
+| Fields read correctly | 509 of 512 | |
+
+The invoices are fake, share one layout, and only contain kinds of problem that we planned for, so
+expect lower numbers on real ones. [The latest results](docs/results.md) include scans and everything
+that was misread. [How they are measured](docs/04-accuracy.md), and [why scans always go to a
+person](docs/05-scans.md).
 
 ## The test invoices
 

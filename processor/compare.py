@@ -10,7 +10,11 @@ from pathlib import Path
 
 from . import store
 from .checks import LINE_NUMBERS, names, to_number
+from .extract import Line
 from .pdf_text import squeeze
+
+
+NO_LINE = Line(**dict.fromkeys(Line.model_fields))
 
 
 def same_amount(read, printed):
@@ -35,7 +39,8 @@ def compare_fields(invoice, printed):
         yield field, same_amount(getattr(invoice, field), value), getattr(invoice, field), value
     count = len(invoice.lines), len(printed["lines"])
     yield "number of lines", count[0] == count[1], *count
-    for position, (line, truth) in enumerate(zip(invoice.lines, printed["lines"]), 1):
+    for position, truth in enumerate(printed["lines"], 1):
+        line = invoice.lines[position - 1] if position <= count[0] else NO_LINE
         read = [text for text in (line.description_en, line.description_ar) if text]
         yield f"line {position} description", same_name(read, truth["description"]), read, truth["description"]
         for field in LINE_NUMBERS:
@@ -43,10 +48,32 @@ def compare_fields(invoice, printed):
             yield f"line {position} {field}", same_amount(getattr(line, field), value), getattr(line, field), value
 
 
+def score_scan(scans, truth, row):
+    """Scans are scored apart. Leaving a value empty is honest, and a wrong value is a guess."""
+    total = scans.setdefault(truth["case"], {"count": 0, "fields": 0, "right": 0, "empty": 0, "wrong": [],
+                                             "unnoticed": [], "failed": []})
+    total["count"] += 1
+    if not row["ai_reading"]:
+        total["failed"].append(truth["file"])
+        return
+    wrong = []
+    for field, correct, read, printed in compare_fields(row["ai_reading"], truth["printed"]):
+        total["fields"] += 1
+        if correct:
+            total["right"] += 1
+        elif not read:
+            total["empty"] += 1
+        else:
+            wrong.append(f"{truth['file']} {field}: read {read}, printed {printed}")
+    total["wrong"] += wrong
+    if wrong and {problem.reason for problem in row["ai_problems"]} == {"scan"}:
+        total["unnoticed"].append(truth["file"])
+
+
 def score(key, folder, rows):
     """Compare what the AI read and what the checks decided with the answer key."""
     stored = {row["file"]: row for row in rows}
-    result = {"fields": 0, "right": 0, "bad": 0, "good": 0, "scans": 0, "cases": {},
+    result = {"fields": 0, "right": 0, "bad": 0, "good": 0, "scans": {}, "cases": {},
               "misread": [], "missed": [], "flagged": [], "other_reason": [], "not_processed": []}
     for truth in key.values():
         file, row = truth["file"], stored.get(str(folder / truth["file"]))
@@ -54,7 +81,7 @@ def score(key, folder, rows):
             result["not_processed"].append(file)
             continue
         if truth["scan"]:
-            result["scans"] += 1
+            score_scan(result["scans"], truth, row)
             continue
         if row["ai_reading"]:
             for field, correct, read, printed in compare_fields(row["ai_reading"], truth["printed"]):
@@ -94,10 +121,16 @@ def main():
     print(f"Fields read correctly:      {result['right']} of {result['fields']}")
     print(f"Bad invoices missed:        {len(result['missed'])} of {result['bad']}")
     print(f"Good invoices flagged:      {len(result['flagged'])} of {result['good']}")
-    print(f"Scans sent to review:       {result['scans']} (not scored yet)")
+    for case, scan in result["scans"].items():
+        print(f"{case.replace('_', ' ').capitalize()}, {scan['count']}:".ljust(28)
+              + f"{scan['right']} of {scan['fields']} fields right, {scan['empty']} left empty, "
+              f"{len(scan['wrong'])} wrong")
     for name, title in DETAILS.items():
         if result[name]:
             print(f"\n{title}:", *result[name], sep="\n  ")
+    for case, scan in result["scans"].items():
+        if scan["wrong"]:
+            print(f"\nWrong on a {case.replace('_', ' ')}:", *scan["wrong"], sep="\n  ")
 
 
 if __name__ == "__main__":

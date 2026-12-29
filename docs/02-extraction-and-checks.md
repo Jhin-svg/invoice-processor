@@ -14,7 +14,7 @@ So the AI reads, and code decides.
 | 3 | `processor/checks.py` | Code looks for problems and explains each one |
 | 4 | `processor/store.py` | SQLite stores the invoice as `final` or `review` |
 
-A PDF with no text is a scan. It goes to review without being sent to the AI, and a person types it in.
+A PDF with no text is a scan. The AI reads it too, but it always goes to review ([step 5](05-scans.md)).
 
 ## Structured output
 

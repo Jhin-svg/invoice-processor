@@ -107,7 +107,7 @@ def show(row, invoice, note="", error=None, status=200):
     return render_template(
         "invoice.html", row=row, invoice=invoice or empty, note=note, error=error, states=STATES,
         marked={problem.field for problem in problems}, empty_line=EMPTY_LINE,
-        pages=count_pages(pdf_path(row["id"])), history=store.load_history(database(), row["id"]),
+        is_scan=review.is_scan(row), pages=count_pages(pdf_path(row["id"])), history=store.load_history(database(), row["id"]),
         next_id=(after or waiting or [None])[0]), status
 
 
@@ -126,7 +126,8 @@ def submit(invoice_id):
         elif action in ("save", "approve", "reject"):
             typed = review.read_form(request.form)
             try:
-                review.submit(database(), row, action, typed, request.form.get("note"))
+                review.submit(database(), row, action, typed, request.form.get("note"),
+                              compared="compared" in request.form)
             except review.NotAllowed as reason:
                 return show(row, typed, request.form.get("note"), str(reason), 400)
         else:

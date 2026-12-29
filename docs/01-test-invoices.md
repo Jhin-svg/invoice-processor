@@ -48,7 +48,8 @@ A program that flags everything never misses a bad invoice, but it is useless. T
 
 - `same_number`: two different suppliers used the same invoice number. That is not a duplicate.
 - `arabic_digits`: amounts and dates written as ١٢٣ instead of 123.
-- `readable_scan`: a picture, but a clear one. Until reading scans is added, these go to review too.
+- `readable_scan`: a picture, but a clear one. Its values should be read correctly, but every scan
+  still goes to a person (see step 5).
 
 ## Why two sets
 

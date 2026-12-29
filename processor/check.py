@@ -122,7 +122,7 @@ def check_scoring():
         process(connection, PRACTICE / truth["file"], lambda path: readings[path.name])
     rows = {Path(row["file"]).name: row for row in store.load(connection)}
     result = score(key, PRACTICE, rows.values())
-    require((result["right"], result["bad"], result["good"], result["scans"]) == (result["fields"], 10, 17, 3),
+    require((result["right"], result["bad"], result["good"], len(result["scans"])) == (result["fields"], 10, 17, 2),
             f"a perfect run scored {result}")
     require(not (result["missed"] or result["flagged"] or result["other_reason"]), "a perfect run has mistakes")
 
@@ -130,9 +130,16 @@ def check_scoring():
     rows["invoice-05.pdf"]["ai_problems"] = [Problem("not_in_pdf", "test")]   # a good one is flagged
     rows["invoice-01.pdf"]["ai_reading"].total = "1.000"                      # a misreading
     del rows["invoice-02.pdf"]
+    rows["invoice-28.pdf"]["ai_reading"].number = None                        # a blurry value left empty
+    rows["invoice-28.pdf"]["ai_reading"].due_date = "2026-11-13"              # and one guessed
+    rows["invoice-28.pdf"]["ai_reading"].lines.pop()
     result = score(key, PRACTICE, rows.values())
     counts = [len(result[name]) for name in ("missed", "flagged", "misread", "not_processed")]
     require(counts == [1, 1, 1, 1], f"mistakes were counted as {counts}")
+    blurry = result["scans"]["blurry_scan"]
+    # The lost line is 4 empty values, and the number of lines is wrong too.
+    require((blurry["empty"], len(blurry["wrong"]), blurry["unnoticed"]) == (5, 2, ["invoice-28.pdf"]),
+            f"blurry scan scored {blurry}")
     for missed, total, expected in ((0, 10, 0.259), (0, 18, 0.153), (1, 10, 0.394), (10, 10, 1)):
         require(abs(highest_rate(missed, total) - expected) < 0.001, f"range for {missed} of {total}")
 

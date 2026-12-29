@@ -43,10 +43,10 @@ class Site:
     def get(self, address, **options):
         return self.browser.get(address, base_url="http://127.0.0.1", **options)
 
-    def send(self, number, action, invoice=None, note="", headers=ORIGIN):
+    def send(self, number, action, invoice=None, note="", headers=ORIGIN, **extra):
         """Submit the form with this invoice in it."""
         invoice = invoice or self.row(number)["current"]
-        form = {"action": action, "note": note}
+        form = {"action": action, "note": note, **extra}
         if invoice:
             form |= {field: getattr(invoice, field) or "" for field in review.FIELDS}
             form |= {f"line_{field}": [getattr(line, field) or "" for line in invoice.lines]
@@ -113,17 +113,22 @@ def check_reject(site):
 
 
 def check_scan(site):
-    """A person types in a scan. The checks still run."""
-    require(site.send(8, "approve", note="fine").status_code == 400, "approved an empty form")
-    site.send(8, "save", edit(readings["invoice-08.pdf"], total="1.000"))
-    require(site.row(8)["state"] == "review", "a wrong sum was accepted")
-    site.send(8, "save", edit(readings["invoice-08.pdf"], total="abc"))
-    require(site.row(8)["state"] == "review", "text was accepted as a total")
-    site.send(8, "save", readings["invoice-08.pdf"])
+    """Claude fills in a scan, but only a person who compared it can make it final."""
+    right = site.row(8)["current"]
+    require(site.row(8)["state"] == "review" and right == readings["invoice-08.pdf"], "the scan is not filled in")
+    require("I compared every value" in site.get("/invoice/8").text, "no box to tick on a scan")
+    require("I compared every value" not in site.get("/invoice/12").text, "a box to tick on a normal invoice")
+    for action in ("save", "approve"):
+        require(site.send(8, action, note="fine").status_code == 400, f"{action} without comparing")
+    empty = edit(right, lines=[], **dict.fromkeys(review.FIELDS))
+    require(site.send(8, "approve", empty, note="fine", compared="on").status_code == 400, "approved an empty form")
+    for total in ("1.000", "abc"):
+        site.send(8, "save", edit(right, total=total), compared="on")
+        require(site.row(8)["state"] == "review", f"{total} was accepted as the total")
+    site.send(8, "save", right, compared="on")
     require(site.row(8)["state"] == "final", "a correct scan was not accepted")
-    copy = edit(readings["invoice-26.pdf"], number=site.row(8)["current"].number,
-                supplier_vat_number=site.row(8)["current"].supplier_vat_number)
-    site.send(26, "save", copy)
+    copy = edit(readings["invoice-26.pdf"], number=right.number, supplier_vat_number=right.supplier_vat_number)
+    site.send(26, "save", copy, compared="on")
     require(site.row(26)["problems"][0].reason == "duplicate", "a duplicate scan was accepted")
 
 
@@ -149,7 +154,7 @@ CHECKS = [
     ("a corrected misreading becomes final", check_correction),
     ("a wrong invoice needs a note to be approved", check_wrong_invoice),
     ("rejecting, late clicks and undo", check_reject),
-    ("scans can be typed in, and are still checked", check_scan),
+    ("a scan needs a person who compared it", check_scan),
     ("invoice text, forged forms and history are safe", check_safety),
 ]
 

@@ -151,5 +151,5 @@ def find_problems(invoice, text, others):
     """`others` is a list of (file, invoice) to compare with when looking for duplicates."""
     problems = [*check_missing(invoice), *check_numbers(invoice), *check_dates(invoice),
                 *check_sums(invoice), *check_duplicate(invoice, others)]
-    # A scan has no text to compare with. Only a person fills those in, looking at the picture.
+    # A scan has no text to compare with, so a person has to compare it with the picture instead.
     return problems if text.is_empty() else problems + [*check_source(invoice, text)]

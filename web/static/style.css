@@ -76,6 +76,8 @@ button { padding: 0.55rem 1.2rem; color: #fff; background: var(--blue); border: 
 button.quiet { color: var(--blue); background: #fff; }
 .hint button { padding: 0.25rem 0.75rem; margin-inline-end: 0.5rem; font-weight: 400; }
 .decide { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+.tick { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem; font-weight: 700; }
+.tick input { width: 1.15rem; height: 1.15rem; margin: 0; }
 .decide p { margin: 0.5rem 0 1.5rem; }
 .pair { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
 .history { margin: 0; padding-inline-start: 1.25rem; }

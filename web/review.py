@@ -46,8 +46,15 @@ def list_changes(before, after):
     return [[field, old.get(field), new.get(field)] for field in {**old, **new} if old.get(field) != new.get(field)]
 
 
-def submit(connection, row, action, invoice, note):
-    """Carry out one of the three buttons. Checks run again on whatever is in the form."""
+def is_scan(row):
+    return PdfText.read(store.ROOT / row["file"]).is_empty()
+
+
+def submit(connection, row, action, invoice, note, compared=False):
+    """Carry out one of the three buttons. Checks run again on whatever is in the form.
+
+    `compared` says that the person ticked the box about comparing a scan with its picture.
+    """
     note = (note or "").strip() or None
     if action == "reject":
         if not note:
@@ -58,8 +65,10 @@ def submit(connection, row, action, invoice, note):
     if invoice is None:
         raise NotAllowed("Type in the values from the invoice first.")
     changes = list_changes(row["current"], invoice)
-    problems = find_problems(invoice, PdfText.read(store.ROOT / row["file"]),
-                             store.others(connection, row["id"]))
+    text = PdfText.read(store.ROOT / row["file"])
+    problems = find_problems(invoice, text, store.others(connection, row["id"]))
+    if text.is_empty() and not compared and (not problems or action == "approve"):
+        raise NotAllowed("This is a scan. Compare every value with the picture, then tick the box.")
     if not problems:
         return store.change(connection, row["id"], "review", "final", "passed the checks",
                             invoice, problems, note, changes)

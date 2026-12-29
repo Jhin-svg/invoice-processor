@@ -18,6 +18,7 @@ CASES = {
     "plain": "Nothing unusual", "same_number": "Same number, different supplier",
     "arabic_digits": "Arabic digits",
 }
+SCANS = {"readable_scan": "Clear", "blurry_scan": "Blurry"}
 
 
 def highest_rate(mistakes, total):
@@ -51,7 +52,7 @@ def write_set(title, result):
              rate_row("Good invoices flagged by mistake", len(result["flagged"]), result["good"]), "",
              f"Fields read correctly: {result['right']} of {result['fields']} "
              f"({result['right'] / result['fields']:.1%}).", "",
-             f"{result['scans']} scans went straight to review and are not part of these numbers.", "",
+             "Scans are not part of these numbers.", "",
              "| Kind of invoice | Should be | Decided correctly |", "|---|---|---|"]
     for name, label in CASES.items():
         if case := result["cases"].get(name):
@@ -60,6 +61,24 @@ def write_set(title, result):
     for name, label in DETAILS.items():
         if result[name]:
             lines += ["", f"{label}:", "", *(f"- `{item}`" for item in result[name])]
+    return lines + [""] + write_scans(result["scans"])
+
+
+def write_scans(scans):
+    """Every scan goes to a person, so the question is how much they have to fix, and can they see it."""
+    lines = ["### Scans", "", "Every scan goes to a person. \"Unnoticed\" counts scans with a wrong value that no "
+             "check found, so only a careful person would see it.", "",
+             "| | Scans | Fields right | Left empty | Wrong | Unnoticed |", "|---|---|---|---|---|---|"]
+    for name, label in SCANS.items():
+        if scan := scans.get(name):
+            lines.append(f"| {label} | {scan['count']} | {scan['right']} of {scan['fields']} | {scan['empty']} "
+                         f"| {len(scan['wrong'])} | {len(scan['unnoticed'])} of {scan['count']} |")
+    for name, label in SCANS.items():
+        scan = scans.get(name, {"wrong": [], "failed": []})
+        if scan["failed"]:
+            lines += ["", f"{label}, no reading at all:", "", *(f"- `{file}`" for file in scan["failed"])]
+        if scan["wrong"]:
+            lines += ["", f"{label}, wrong values:", "", *(f"- `{item}`" for item in scan["wrong"])]
     return lines + [""]
 
 

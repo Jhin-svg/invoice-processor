@@ -24,8 +24,8 @@ Any decision can be sent back to review.
   the source check answers that this number is not in the PDF. The form must say what the paper says,
   so the honest choice is Approve anyway or Reject, with a note.
 
-A scan has no text to compare with, so there the person is the only check on the reading. The sums,
-dates and duplicates are still checked.
+A scan has no text to compare with, so there the person is the only check on the reading. They have to
+tick "I compared every value with the picture" first. The sums, dates and duplicates are still checked.
 
 ## Rules kept by the database
 
