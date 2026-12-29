@@ -6,7 +6,7 @@ from pathlib import Path
 import anthropic
 
 from . import store
-from .checks import find_problems
+from .checks import Problem, find_problems
 from .extract import ExtractionFailed, extract, make_client
 from .pdf_text import PdfText
 
@@ -17,16 +17,15 @@ def process(connection, path, read):
     """Take one PDF from start to finish. `read` is the function that returns the form."""
     text = PdfText.read(path)
     if text.is_empty():
-        problems = [("scan", "This is a picture without text. Scans are not supported yet.")]
-        return store.save(connection, str(path), None, problems), problems
+        problems = [Problem("scan", "This is a scan, so a person has to type in the values.")]
+        return store.add(connection, str(path), None, problems), problems
     try:
         invoice = read(path)
     except ExtractionFailed as error:
-        problems = [("extraction_failed", str(error))]
-        return store.save(connection, str(path), None, problems), problems
-    earlier = [(row["file"], row["invoice"]) for row in store.load(connection) if row["invoice"]]
-    problems = find_problems(invoice, text, earlier)
-    return store.save(connection, str(path), invoice, problems), problems
+        problems = [Problem("extraction_failed", str(error))]
+        return store.add(connection, str(path), None, problems), problems
+    problems = find_problems(invoice, text, store.others(connection))
+    return store.add(connection, str(path), invoice, problems), problems
 
 
 def main():
@@ -50,8 +49,8 @@ def main():
                 continue
             state, problems = process(connection, path, read)
             print(f"{path.name}  {state}")
-            for _, explanation in problems:
-                print(f"    {explanation}")
+            for problem in problems:
+                print(f"    {problem.explanation}")
     except anthropic.AuthenticationError:
         raise SystemExit("The API key in .env was not accepted.")
     except anthropic.APIStatusError as error:

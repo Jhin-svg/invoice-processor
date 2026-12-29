@@ -54,7 +54,7 @@ def perfect_readings():
 
 
 def reasons(problems):
-    return sorted({reason for reason, _ in problems})
+    return sorted({problem.reason for problem in problems})
 
 
 def check_decisions():
@@ -102,10 +102,11 @@ def check_failures():
     connection = store.connect(":memory:")
     state, _ = process(connection, PRACTICE / "invoice-05.pdf", fail)
     require(state == "review", "a failed extraction was not sent to review")
-    for extracted, problems in ((None, "[]"), ("{}", '[["x", "y"]]')):
+    for current, problems, note in ((None, "[]", None), ("{}", '[["x", "y", ""]]', None),
+                                    ("{}", '[["x", "y", ""]]', "  "), (None, "[]", "a note")):
         try:
-            connection.execute("INSERT INTO invoices (file, state, extracted, problems) "
-                               "VALUES ('x', 'final', ?, ?)", (extracted, problems))
+            connection.execute("INSERT INTO invoices (file, state, ai_problems, current, problems, note) "
+                               "VALUES ('x', 'final', '[]', ?, ?, ?)", (current, problems, note))
         except sqlite3.IntegrityError:
             continue
         raise AssertionError("the database stored a doubtful invoice as final")

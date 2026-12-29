@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ states[state] }}{% endblock %}
+{% block body %}
+<main class="list">
+  <h1>Invoice review</h1>
+  <nav class="tabs" aria-label="Invoices by state">
+    {% for key, label in states.items() %}
+    <a href="{{ url_for('invoices', state=key) }}" {% if key == state %}aria-current="page"{% endif %}>{{ label }} <span class="count">{{ counts[key] }}</span></a>
+    {% endfor %}
+  </nav>
+  {% if rows %}
+  <table>
+    <thead><tr><th>File</th><th>Supplier</th><th class="number">Total</th><th>{{ "Reason" if state == "review" else "Note" }}</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      {% set supplier = (row.current.supplier_en or row.current.supplier_ar) if row.current %}
+      <tr>
+        <td><a href="{{ url_for('invoice', invoice_id=row.id) }}">{{ row.file|name }}</a></td>
+        <td><bdi>{{ supplier or "Not known" }}</bdi></td>
+        <td class="number">{{ (row.current.total if row.current) or "Not known" }}</td>
+        <td>
+          {% if state == "review" %}
+          {% for problem in row.problems[:2] %}<div class="reason">{{ problem.explanation }}</div>{% endfor %}
+          {% if row.problems|length > 2 %}<div>and {{ row.problems|length - 2 }} more</div>{% endif %}
+          {% if not row.problems %}Sent back to review{% endif %}
+          {% else %}<bdi>{{ row.note or "Passed the checks" }}</bdi>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% elif not counts.values()|sum %}
+  <p class="empty">No invoices yet. Run <code>python -m processor data/practice</code>, then reload this page.</p>
+  {% elif state == "review" %}
+  <p class="empty">Every invoice has been decided.</p>
+  {% else %}
+  <p class="empty">Nothing here yet.</p>
+  {% endif %}
+</main>
+{% endblock %}

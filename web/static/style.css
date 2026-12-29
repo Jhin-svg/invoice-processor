@@ -1,0 +1,98 @@
+/* An accountant's desk: green blotter under the original, blue ink, and a red pencil that is
+   used only for problems. */
+@font-face { font-family: "Noto Sans"; src: url(/fonts/noto-sans-latin-400-normal.woff2); font-weight: 400; }
+@font-face { font-family: "Noto Sans"; src: url(/fonts/noto-sans-latin-700-normal.woff2); font-weight: 700; }
+@font-face { font-family: Amiri; src: url(/fonts/amiri-arabic-400-normal.woff2); font-weight: 400; }
+@font-face { font-family: Amiri; src: url(/fonts/amiri-arabic-700-normal.woff2); font-weight: 700; }
+
+:root {
+  --blotter: #2f5d50;
+  --ink: #1b2a49;
+  --muted: #5b6478;
+  --rule: #cfd6df;
+  --pencil: #c2202e;
+  --blue: #1f4fa3;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: #fff; font: 1rem/1.5 "Noto Sans", Amiri, sans-serif; }
+a { color: var(--blue); text-underline-offset: 0.2em; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; }
+h2 { margin: 2rem 0 0.5rem; font-size: 1.1rem; }
+p { margin: 0 0 0.75rem; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: start; font-size: 0.875rem; color: var(--muted); }
+
+/* The list */
+.list { max-width: 68rem; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+.tabs { display: flex; gap: 1.75rem; margin: 1.5rem 0 1rem; border-bottom: 1px solid var(--rule); }
+.tabs a { padding: 0.5rem 0; color: var(--ink); text-decoration: none; border-bottom: 3px solid transparent; }
+.tabs a[aria-current] { font-weight: 700; border-color: var(--blotter); }
+.count { color: var(--muted); font-weight: 400; }
+.list td, .list th { padding: 0.75rem 1rem 0.75rem 0; vertical-align: top; }
+.list tbody tr { border-top: 1px solid var(--rule); }
+.list .number { text-align: end; padding-inline-end: 2.5rem; font-variant-numeric: tabular-nums; }
+.empty { padding: 2rem 0; }
+
+/* One invoice: the original on the blotter, the work beside it */
+.bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.5rem; padding: 0.75rem 1.5rem;
+       border-bottom: 1px solid var(--rule); }
+.bar h1 { font-size: 1.15rem; }
+.bar .next { margin-inline-start: auto; }
+.state { font-weight: 700; }
+.state.final { color: var(--blotter); }
+.state.rejected { color: var(--muted); }
+.desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+.original { position: sticky; top: 0; max-height: 100vh; overflow: auto; padding: 1.5rem; background: var(--blotter); }
+.original img { display: block; width: 100%; margin-bottom: 1rem; background: #fff; }
+.original a { color: #fff; }
+.work { max-width: 46rem; padding: 0 1.75rem 4rem; }
+.problems { margin: 0; padding: 0; list-style: none; }
+.problems li { padding: 0.4rem 0 0.4rem 0.9rem; border-inline-start: 4px solid var(--pencil); margin-bottom: 0.4rem; }
+.error { margin: 1.5rem 0 0; padding: 0.75rem 1rem; color: #fff; background: var(--pencil); font-weight: 700; }
+
+input, textarea { width: 100%; padding: 0.45rem 0.6rem; color: inherit; background: #fff; font: inherit;
+                  border: 1px solid #8792a5; border-radius: 3px; }
+input[dir="rtl"] { font-family: Amiri, "Noto Sans", serif; font-size: 1.15rem; line-height: 1.3; }
+input[readonly] { border-color: transparent; padding-inline: 0; }
+input.marked { border: 2px solid var(--pencil); }
+input[readonly].marked { border-width: 0 0 2px; border-radius: 0; }
+::placeholder { color: #6d7689; }
+input[readonly]::placeholder { color: transparent; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem 1rem; }
+.fields span, .note span { display: block; margin-bottom: 0.15rem; font-size: 0.875rem; color: var(--muted); }
+.lines { margin: 1.25rem 0 0.5rem; }
+.lines td { padding: 0.35rem 0.5rem 0.35rem 0; vertical-align: top; }
+.lines td:first-child { width: 46%; }
+.lines td:last-child { padding-inline-end: 0; }
+.lines td input + input { margin-top: 0.3rem; }
+.amount input { text-align: end; font-variant-numeric: tabular-nums; }
+.totals { margin-top: 1rem; }
+.hint { font-size: 0.875rem; color: var(--muted); }
+
+button { padding: 0.55rem 1.2rem; color: #fff; background: var(--blue); border: 1px solid var(--blue); border-radius: 3px;
+         font: inherit; font-weight: 700; cursor: pointer; }
+button.quiet { color: var(--blue); background: #fff; }
+.hint button { padding: 0.25rem 0.75rem; margin-inline-end: 0.5rem; font-weight: 400; }
+.decide { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+.decide p { margin: 0.5rem 0 1.5rem; }
+.pair { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
+.history { margin: 0; padding-inline-start: 1.25rem; }
+.history li { margin-bottom: 0.4rem; }
+.history ul { padding-inline-start: 1.1rem; }
+time { color: var(--muted); font-variant-numeric: tabular-nums; }
+del { color: var(--muted); }
+ins { text-decoration: none; font-weight: 700; }
+
+@media (max-width: 60rem) {
+  .desk { grid-template-columns: minmax(0, 1fr); }
+  .original { position: static; max-height: 70vh; }
+}
+@media (max-width: 36rem) {
+  .fields { grid-template-columns: 1fr; }
+  .lines thead { display: none; }
+  .lines tr { display: grid; grid-template-columns: 1fr 1.3fr 1.3fr; margin-bottom: 1rem; }
+  .lines td:first-child { grid-column: 1 / -1; width: auto; padding-inline-end: 0; }
+  .list { overflow-x: auto; }
+}

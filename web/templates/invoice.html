@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% set open = row.state == "review" %}
+{% macro box(field, value, label, name=None, hint=None) %}
+<input name="{{ name or field }}" value="{{ value or '' }}" aria-label="{{ label }}" dir="{{ value|direction }}"
+  {%- if field in marked %} class="marked"{% endif %}{% if hint %} placeholder="{{ hint }}"{% endif %}{% if not open %} readonly{% endif %} autocomplete="off">
+{% endmacro %}
+{% macro line_row(line, index) %}
+<tr>
+  <td>{{ box("lines.%s.description_en" % index, line.description_en, "Description in English", "line_description_en", "English") }}
+      {{ box("lines.%s.description_ar" % index, line.description_ar, "Description in Arabic", "line_description_ar", "Arabic") }}</td>
+  {% for field, label in (("quantity", "Quantity"), ("unit_price", "Unit price"), ("line_total", "Line total")) %}
+  <td class="amount">{{ box("lines.%s.%s" % (index, field), line[field], label, "line_" + field) }}</td>
+  {% endfor %}
+</tr>
+{% endmacro %}
+{% block title %}{{ row.file|name }}{% endblock %}
+{% block body %}
+<header class="bar">
+  <a href="{{ url_for('invoices', state=row.state) }}">All invoices</a>
+  <h1>{{ row.file|name }}</h1>
+  <span class="state {{ row.state }}">{{ states[row.state] }}</span>
+  {% if next_id %}<a class="next" href="{{ url_for('invoice', invoice_id=next_id) }}">Next to review</a>{% endif %}
+</header>
+<main class="desk">
+  <section class="original" aria-label="Original invoice">
+    {% for page in range(1, pages + 1) %}
+    <img src="{{ url_for('page_picture', invoice_id=row.id, page=page) }}" alt="Page {{ page }} of the original invoice">
+    {% endfor %}
+    <p><a href="{{ url_for('original', invoice_id=row.id) }}" target="_blank" rel="noopener">Open the PDF</a></p>
+  </section>
+
+  <section class="work">
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    {% if row.problems %}
+    <h2>{{ "Why it needs you" if open else "Problems when it was decided" }}</h2>
+    <ul class="problems">{% for problem in row.problems %}<li><bdi>{{ problem.explanation }}</bdi></li>{% endfor %}</ul>
+    {% elif open %}
+    <h2>No problems left</h2><p>Save it to make it final.</p>
+    {% endif %}
+    {% if not open and row.note %}<h2>Note</h2><p><bdi>{{ row.note }}</bdi></p>{% endif %}
+
+    <form method="post">
+      <h2>What the invoice says</h2>
+      <div class="fields">
+        {% for field, label, hint in (("supplier_en", "Supplier in English", None), ("supplier_ar", "Supplier in Arabic", None),
+            ("supplier_vat_number", "Supplier VAT number", None), ("number", "Invoice number", None),
+            ("issue_date", "Issue date", "2026-12-31"), ("due_date", "Due date", "2026-12-31")) %}
+        <label><span>{{ label }}</span>{{ box(field, invoice[field], label, hint=hint) }}</label>
+        {% endfor %}
+      </div>
+      <table class="lines">
+        <thead><tr><th>Description</th><th>Quantity</th><th>Unit price</th><th>Line total</th></tr></thead>
+        <tbody id="lines">{% for line in invoice.lines %}{{ line_row(line, loop.index0) }}{% endfor %}</tbody>
+      </table>
+      {% if open %}
+      <template id="new-line">{{ line_row(empty_line, "new") }}</template>
+      <p class="hint"><button type="button" class="quiet" id="add-line">Add a line</button> To remove a line, empty its boxes.</p>
+      {% endif %}
+      <div class="fields totals">
+        {% for field, label in (("subtotal", "Subtotal"), ("vat_rate", "VAT rate in %"), ("vat_amount", "VAT amount"),
+            ("total", "Total"), ("currency", "Currency")) %}
+        <label><span>{{ label }}</span>{{ box(field, invoice[field], label) }}</label>
+        {% endfor %}
+      </div>
+      {% if open %}
+      <div class="decide">
+        <button name="action" value="save">Save corrections</button>
+        <p>Runs the checks again. The invoice becomes final only if they pass.</p>
+        <label class="note"><span>Note, needed for the two choices below</span>
+          <textarea name="note" rows="2" maxlength="500">{{ note or "" }}</textarea></label>
+        <div class="pair">
+          <button name="action" value="approve" class="quiet">Approve anyway</button>
+          <button name="action" value="reject" class="quiet">Reject</button>
+        </div>
+      </div>
+      {% else %}
+      <div class="decide"><button name="action" value="reopen" class="quiet">Send back to review</button></div>
+      {% endif %}
+    </form>
+
+    <h2>History</h2>
+    <ol class="history">
+      {% for event in history %}
+      <li><time>{{ event.at }}</time> {{ event.action|capitalize }}{% if event.note %}: <bdi>{{ event.note }}</bdi>{% endif %}
+        {% if event.changes %}<ul>{% for field, old, new in event.changes %}
+          <li>{{ field|capitalize }}: <del><bdi>{{ old or "empty" }}</bdi></del> <ins><bdi>{{ new or "empty" }}</bdi></ins></li>{% endfor %}</ul>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+</main>
+{% if open %}<script src="{{ url_for('static', filename='lines.js') }}"></script>{% endif %}
+{% endblock %}

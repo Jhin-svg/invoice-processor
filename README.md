@@ -3,11 +3,11 @@
 Reads Arabic and English invoices, checks them with normal code, and sends doubtful ones to a
 person. Nothing doubtful is saved as final.
 
-**Status:** the test invoices, extraction and checks are built. The review page comes next.
+**Status:** you can read, check and review invoices. The accuracy tests come next.
 
 1. **Test invoices** (done): 60 fake invoices with an answer key
 2. **Extraction and checks** (done): text PDFs only, scans go straight to review
-3. Review page
+3. **Review page** (done): correct, approve or reject, with a history
 4. Accuracy tests, then scans
 
 ## How it will work
@@ -22,7 +22,8 @@ flowchart LR
 ```
 
 The AI only reads. It never decides whether an invoice is correct.
-[How the checks work](docs/02-extraction-and-checks.md).
+[How the checks work](docs/02-extraction-and-checks.md) and
+[how reviewing works](docs/03-review-page.md).
 
 ## The test invoices
 
@@ -41,6 +42,7 @@ python3.13 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
 python -m processor.check                    # test the checks: free, no key needed
+python -m web.check                          # test the review pages: free too
 ```
 
 Reading invoices needs an [Anthropic API key](https://platform.claude.com/settings/keys) in a file
@@ -49,10 +51,11 @@ called `.env`, as `ANTHROPIC_API_KEY=your-key`. Git ignores that file.
 ```sh
 python -m processor data/practice            # read, check and store each invoice
 python -m processor.compare data/practice    # score the results against the answer key
+python -m web                                # then open http://127.0.0.1:8001
 ```
 
 Results are kept in `invoices.db`. Invoices that are already stored are skipped, so delete that
-file to start again.
+file to start again. That also deletes your review decisions.
 
 To rebuild the test invoices, run `playwright install chromium`, then `python -m testdata` and
 `python -m testdata.check`.

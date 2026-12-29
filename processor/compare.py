@@ -1,4 +1,7 @@
-"""`python -m processor.compare data/practice` scores the stored results against the answer key."""
+"""`python -m processor.compare data/practice` scores the AI and the checks.
+
+It uses what the AI first read, so correcting an invoice on the review page doesn't change the score.
+"""
 
 import json
 import sys
@@ -57,22 +60,22 @@ def main():
         if truth["scan"]:
             scans += 1
             continue
-        if row["invoice"]:
-            for field, correct, read, printed in compare_fields(row["invoice"], truth["printed"]):
+        if row["ai_reading"]:
+            for field, correct, read, printed in compare_fields(row["ai_reading"], truth["printed"]):
                 fields += 1
                 right += correct
                 if not correct:
                     misread.append(f"{truth['file']} {field}: read {read}, printed {printed}")
-        reasons = sorted({reason for reason, _ in row["problems"]})
+        reasons = sorted({problem.reason for problem in row["ai_problems"]})
         if truth["decision"] == "review":
             bad += 1
-            if row["state"] == "final":
+            if not reasons:
                 missed.append(f"{truth['file']} ({truth['case']})")
             elif reasons != sorted(truth["reasons"]):
                 other_reasons.append(f"{truth['file']}: {reasons}, expected {truth['reasons']}")
         else:
             good += 1
-            if row["state"] == "review":
+            if reasons:
                 false_alarms.append(f"{truth['file']}: {reasons}")
 
     print(f"Fields read correctly:      {right} of {fields}")
