@@ -3,12 +3,13 @@
 Reads Arabic and English invoices, checks them with normal code, and sends doubtful ones to a
 person. Nothing doubtful is saved as final.
 
-**Status:** you can read, check and review invoices. The accuracy tests come next.
+**Status:** you can read, check, review and score invoices. Reading scans comes next.
 
 1. **Test invoices** (done): 60 fake invoices with an answer key
 2. **Extraction and checks** (done): text PDFs only, scans go straight to review
 3. **Review page** (done): correct, approve or reject, with a history
-4. Accuracy tests, then scans
+4. **Accuracy tests** (done): scored on invoices kept aside while building
+5. Reading scans
 
 ## How it will work
 
@@ -24,6 +25,11 @@ flowchart LR
 The AI only reads. It never decides whether an invoice is correct.
 [How the checks work](docs/02-extraction-and-checks.md) and
 [how reviewing works](docs/03-review-page.md).
+
+## Results
+
+[Results on both sets](docs/results.md), including what failed, and
+[how they are measured](docs/04-accuracy.md).
 
 ## The test invoices
 
@@ -51,6 +57,7 @@ called `.env`, as `ANTHROPIC_API_KEY=your-key`. Git ignores that file.
 ```sh
 python -m processor data/practice            # read, check and store each invoice
 python -m processor.compare data/practice    # score the results against the answer key
+python -m processor.report                   # score both sets and write docs/results.md
 python -m web                                # then open http://127.0.0.1:8001
 ```
 

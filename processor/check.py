@@ -10,9 +10,11 @@ from pathlib import Path
 
 from . import store
 from .__main__ import process
-from .checks import find_problems
+from .checks import Problem, find_problems
+from .compare import score
 from .extract import ExtractionFailed, Invoice
 from .pdf_text import PdfText
+from .report import highest_rate
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 PRACTICE = DATA / "practice"
@@ -112,10 +114,34 @@ def check_failures():
         raise AssertionError("the database stored a doubtful invoice as final")
 
 
+def check_scoring():
+    """The score has to notice mistakes too, or it would always look good."""
+    key, readings = perfect_readings()
+    connection = store.connect(":memory:")
+    for truth in key.values():
+        process(connection, PRACTICE / truth["file"], lambda path: readings[path.name])
+    rows = {Path(row["file"]).name: row for row in store.load(connection)}
+    result = score(key, PRACTICE, rows.values())
+    require((result["right"], result["bad"], result["good"], result["scans"]) == (result["fields"], 10, 17, 3),
+            f"a perfect run scored {result}")
+    require(not (result["missed"] or result["flagged"] or result["other_reason"]), "a perfect run has mistakes")
+
+    rows["invoice-12.pdf"]["ai_problems"] = []                                # a bad one gets through
+    rows["invoice-05.pdf"]["ai_problems"] = [Problem("not_in_pdf", "test")]   # a good one is flagged
+    rows["invoice-01.pdf"]["ai_reading"].total = "1.000"                      # a misreading
+    del rows["invoice-02.pdf"]
+    result = score(key, PRACTICE, rows.values())
+    counts = [len(result[name]) for name in ("missed", "flagged", "misread", "not_processed")]
+    require(counts == [1, 1, 1, 1], f"mistakes were counted as {counts}")
+    for missed, total, expected in ((0, 10, 0.259), (0, 18, 0.153), (1, 10, 0.394), (10, 10, 1)):
+        require(abs(highest_rate(missed, total) - expected) < 0.001, f"range for {missed} of {total}")
+
+
 CHECKS = [
     ("all 30 practice invoices get the right decision and reason", check_decisions),
     ("wrong, missing and odd values are noticed", check_misreadings),
     ("a total changed by hidden text is noticed", check_fooled),
+    ("the score notices mistakes", check_scoring),
     ("failures go to review, and SQLite refuses doubtful finals", check_failures),
 ]
 

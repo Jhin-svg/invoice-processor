@@ -43,49 +43,61 @@ def compare_fields(invoice, printed):
             yield f"line {position} {field}", same_amount(getattr(line, field), value), getattr(line, field), value
 
 
-def main():
-    if len(sys.argv) != 2:
-        raise SystemExit("Usage: python -m processor.compare data/practice")
-    folder = Path(sys.argv[1])
-    key = json.loads((folder / "answer_key.json").read_text(encoding="utf-8"))
-    rows = {row["file"]: row for row in store.load(store.connect())}
-    right = fields = scans = 0
-    misread, missed, false_alarms, other_reasons, not_run = [], [], [], [], []
-    bad = good = 0
+def score(key, folder, rows):
+    """Compare what the AI read and what the checks decided with the answer key."""
+    stored = {row["file"]: row for row in rows}
+    result = {"fields": 0, "right": 0, "bad": 0, "good": 0, "scans": 0, "cases": {},
+              "misread": [], "missed": [], "flagged": [], "other_reason": [], "not_processed": []}
     for truth in key.values():
-        row = rows.get(str(folder / truth["file"]))
+        file, row = truth["file"], stored.get(str(folder / truth["file"]))
         if row is None:
-            not_run.append(truth["file"])
+            result["not_processed"].append(file)
             continue
         if truth["scan"]:
-            scans += 1
+            result["scans"] += 1
             continue
         if row["ai_reading"]:
             for field, correct, read, printed in compare_fields(row["ai_reading"], truth["printed"]):
-                fields += 1
-                right += correct
+                result["fields"] += 1
+                result["right"] += correct
                 if not correct:
-                    misread.append(f"{truth['file']} {field}: read {read}, printed {printed}")
+                    result["misread"].append(f"{file} {field}: read {read}, printed {printed}")
         reasons = sorted({problem.reason for problem in row["ai_problems"]})
-        if truth["decision"] == "review":
-            bad += 1
-            if not reasons:
-                missed.append(f"{truth['file']} ({truth['case']})")
-            elif reasons != sorted(truth["reasons"]):
-                other_reasons.append(f"{truth['file']}: {reasons}, expected {truth['reasons']}")
-        else:
-            good += 1
-            if reasons:
-                false_alarms.append(f"{truth['file']}: {reasons}")
+        should_flag = truth["decision"] == "review"
+        result["bad" if should_flag else "good"] += 1
+        if should_flag and not reasons:
+            result["missed"].append(f"{file} ({truth['case']})")
+        elif not should_flag and reasons:
+            result["flagged"].append(f"{file} ({truth['case']}): {', '.join(reasons)}")
+        elif reasons != sorted(truth["reasons"]):
+            result["other_reason"].append(f"{file} ({truth['case']}): {', '.join(reasons)}, "
+                                          f"expected {', '.join(truth['reasons'])}")
+        case = result["cases"].setdefault(truth["case"], {"count": 0, "should_flag": should_flag, "right": 0})
+        case["count"] += 1
+        case["right"] += bool(reasons) == should_flag
+    return result
 
-    print(f"Fields read correctly:      {right} of {fields}")
-    print(f"Bad invoices missed:        {len(missed)} of {bad}")
-    print(f"Good invoices flagged:      {len(false_alarms)} of {good}")
-    print(f"Scans sent to review:       {scans} (not scored yet)")
-    for title, items in (("Misread", misread), ("Missed", missed), ("Flagged by mistake", false_alarms),
-                         ("Flagged for a different reason", other_reasons), ("Not processed", not_run)):
-        if items:
-            print(f"\n{title}:", *items, sep="\n  ")
+
+DETAILS = {"misread": "Misread", "missed": "Bad invoices missed", "flagged": "Good invoices flagged",
+           "other_reason": "Flagged for a different reason than expected", "not_processed": "Not processed"}
+
+
+def score_folder(folder):
+    key = json.loads((folder / "answer_key.json").read_text(encoding="utf-8"))
+    return score(key, folder, store.load(store.connect()))
+
+
+def main():
+    if len(sys.argv) != 2:
+        raise SystemExit("Usage: python -m processor.compare data/practice")
+    result = score_folder(Path(sys.argv[1]))
+    print(f"Fields read correctly:      {result['right']} of {result['fields']}")
+    print(f"Bad invoices missed:        {len(result['missed'])} of {result['bad']}")
+    print(f"Good invoices flagged:      {len(result['flagged'])} of {result['good']}")
+    print(f"Scans sent to review:       {result['scans']} (not scored yet)")
+    for name, title in DETAILS.items():
+        if result[name]:
+            print(f"\n{title}:", *result[name], sep="\n  ")
 
 
 if __name__ == "__main__":
