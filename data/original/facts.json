@@ -1,0 +1,611 @@
+{
+  "currency": "BHD",
+  "buyer": {
+    "name_en": "Demo Perfume Shop",
+    "name_ar": "متجر العطور التجريبي",
+    "address_en": "Building 12, Road 3456, Block 999, Manama, Kingdom of Bahrain",
+    "address_ar": "مبنى 12، طريق 3456، مجمع 999، المنامة، مملكة البحرين"
+  },
+  "suppliers": [
+    {
+      "id": "glass",
+      "name_en": "Glimmerquill Glass Trading",
+      "name_ar": "مؤسسة جليمركويل لتجارة الزجاج",
+      "vat_number": "999139986987973",
+      "address_en": "Building 164, Road 4216, Block 965, Manama, Kingdom of Bahrain",
+      "address_ar": "مبنى 164، طريق 4216، مجمع 965، المنامة، مملكة البحرين",
+      "phone": "+973 0000 0911",
+      "email": "glimmerquill.glass@example.com"
+    },
+    {
+      "id": "oils",
+      "name_en": "Oudwhistle Oils Co.",
+      "name_ar": "شركة أودويسل للزيوت العطرية",
+      "vat_number": "999753645568151",
+      "address_en": "Building 51, Road 3783, Block 901, Muharraq, Kingdom of Bahrain",
+      "address_ar": "مبنى 51، طريق 3783، مجمع 901، المحرق، مملكة البحرين",
+      "phone": "+973 0000 8844",
+      "email": "oudwhistle.oils@example.com"
+    },
+    {
+      "id": "star",
+      "name_en": "Pomegranate Star Trading",
+      "name_ar": "مؤسسة نجمة الرمان للتجارة",
+      "vat_number": "999055761698716",
+      "address_en": "Building 73, Road 4830, Block 939, Isa Town, Kingdom of Bahrain",
+      "address_ar": "مبنى 73، طريق 4830، مجمع 939، مدينة عيسى، مملكة البحرين",
+      "phone": "+973 0000 8976",
+      "email": "pomegranate.star@example.com"
+    },
+    {
+      "id": "stars",
+      "name_en": "Pomegranate Stars Trading",
+      "name_ar": "مؤسسة نجوم الرمان للتجارة",
+      "vat_number": "999788093208196",
+      "address_en": "Building 133, Road 3540, Block 972, Sitra, Kingdom of Bahrain",
+      "address_ar": "مبنى 133، طريق 3540، مجمع 972، سترة، مملكة البحرين",
+      "phone": "+973 0000 7273",
+      "email": "pomegranate.stars@example.com"
+    },
+    {
+      "id": "falcon",
+      "name_en": "Velvet Falcon Packaging",
+      "name_ar": "شركة الصقر المخملي للتغليف",
+      "vat_number": "999784864887663",
+      "address_en": "Building 63, Road 3842, Block 986, Budaiya, Kingdom of Bahrain",
+      "address_ar": "مبنى 63، طريق 3842، مجمع 986، البديع، مملكة البحرين",
+      "phone": "+973 0000 4400",
+      "email": "velvet.falcon@example.com"
+    },
+    {
+      "id": "alcohol",
+      "name_en": "Saffronkite Solvent Supplies",
+      "name_ar": "مؤسسة طائرة الزعفران لمستلزمات المذيبات",
+      "vat_number": "999534778768045",
+      "address_en": "Building 235, Road 4383, Block 962, Riffa, Kingdom of Bahrain",
+      "address_ar": "مبنى 235، طريق 4383، مجمع 962، الرفاع، مملكة البحرين",
+      "phone": "+973 0000 7178",
+      "email": "saffronkite.alcohol@example.com"
+    },
+    {
+      "id": "print",
+      "name_en": "Paperlantern Print House",
+      "name_ar": "دار الفانوس الورقي للطباعة",
+      "vat_number": "999714751362701",
+      "address_en": "Building 232, Road 1599, Block 954, Muharraq, Kingdom of Bahrain",
+      "address_ar": "مبنى 232، طريق 1599، مجمع 954، المحرق، مملكة البحرين",
+      "phone": "+973 0000 0798",
+      "email": "paperlantern.print@example.com"
+    }
+  ],
+  "invoices": [
+    {
+      "id": "invoice-01",
+      "file": "invoice-01.pdf",
+      "supplier_id": "stars",
+      "language": "bi",
+      "number": "PSS-2026-0128",
+      "issue_date": "2026-07-02",
+      "due_date": "2026-08-16",
+      "lines": [
+        {
+          "description_en": "Tester paper strips (pack)",
+          "description_ar": "شرائط اختبار العطر (رزمة)",
+          "quantity": 25,
+          "unit_price": "1.675",
+          "line_total": "41.875"
+        },
+        {
+          "description_en": "Small funnel set",
+          "description_ar": "طقم أقماع صغيرة",
+          "quantity": 19,
+          "unit_price": "1.115",
+          "line_total": "21.185"
+        }
+      ],
+      "subtotal": "63.060",
+      "vat_rate": "0.10",
+      "vat_amount": "6.306",
+      "total": "69.366",
+      "printed_total": "69.366",
+      "scanned": false
+    },
+    {
+      "id": "invoice-02",
+      "file": "invoice-02.pdf",
+      "supplier_id": "falcon",
+      "language": "ar",
+      "number": "VF-2026-0285",
+      "issue_date": "2026-07-12",
+      "due_date": "2026-08-26",
+      "lines": [
+        {
+          "description_en": "Velvet pouch",
+          "description_ar": "كيس مخملي",
+          "quantity": 201,
+          "unit_price": "0.315",
+          "line_total": "63.315"
+        },
+        {
+          "description_en": "Rigid gift box, black",
+          "description_ar": "علبة هدايا صلبة سوداء",
+          "quantity": 102,
+          "unit_price": "0.625",
+          "line_total": "63.750"
+        },
+        {
+          "description_en": "Paper carry bag",
+          "description_ar": "كيس ورقي بمقبض",
+          "quantity": 419,
+          "unit_price": "0.140",
+          "line_total": "58.660"
+        }
+      ],
+      "subtotal": "185.725",
+      "vat_rate": "0.10",
+      "vat_amount": "18.573",
+      "total": "204.298",
+      "printed_total": "204.298",
+      "scanned": false
+    },
+    {
+      "id": "invoice-03",
+      "file": "invoice-03.pdf",
+      "supplier_id": "stars",
+      "language": "en",
+      "number": "PSS-2026-0131",
+      "issue_date": "2026-09-05",
+      "due_date": "2026-10-20",
+      "lines": [
+        {
+          "description_en": "Tester paper strips (pack)",
+          "description_ar": "شرائط اختبار العطر (رزمة)",
+          "quantity": 40,
+          "unit_price": "1.920",
+          "line_total": "76.800"
+        },
+        {
+          "description_en": "Glass dropper 5 ml",
+          "description_ar": "قطارة زجاجية 5 مل",
+          "quantity": 58,
+          "unit_price": "0.110",
+          "line_total": "6.380"
+        }
+      ],
+      "subtotal": "83.180",
+      "vat_rate": "0.10",
+      "vat_amount": "8.318",
+      "total": "91.498",
+      "printed_total": "91.498",
+      "scanned": false
+    },
+    {
+      "id": "invoice-04",
+      "file": "invoice-04.pdf",
+      "supplier_id": "print",
+      "language": "bi",
+      "number": "PL-2026-0121",
+      "issue_date": "2026-09-07",
+      "due_date": "2026-10-07",
+      "lines": [
+        {
+          "description_en": "Gift box stickers (sheet set)",
+          "description_ar": "ملصقات علب الهدايا (طقم)",
+          "quantity": 19,
+          "unit_price": "3.720",
+          "line_total": "70.680"
+        },
+        {
+          "description_en": "Printed bottle labels (roll of 500)",
+          "description_ar": "ملصقات قوارير مطبوعة (لفة من 500)",
+          "quantity": 12,
+          "unit_price": "7.930",
+          "line_total": "95.160"
+        }
+      ],
+      "subtotal": "165.840",
+      "vat_rate": "0.10",
+      "vat_amount": "16.584",
+      "total": "182.424",
+      "printed_total": "182.424",
+      "scanned": false
+    },
+    {
+      "id": "invoice-05",
+      "file": "invoice-05.pdf",
+      "supplier_id": "glass",
+      "language": "en",
+      "number": "GQ-2026-0156",
+      "issue_date": "2026-09-16",
+      "due_date": "2026-10-16",
+      "lines": [
+        {
+          "description_en": "Clear glass perfume bottle 50 ml",
+          "description_ar": "زجاجة عطر شفافة 50 مل",
+          "quantity": 132,
+          "unit_price": "0.390",
+          "line_total": "51.480"
+        },
+        {
+          "description_en": "Gold spray cap",
+          "description_ar": "غطاء رذاذ ذهبي",
+          "quantity": 195,
+          "unit_price": "0.120",
+          "line_total": "23.400"
+        },
+        {
+          "description_en": "Crystal tola bottle 12 ml",
+          "description_ar": "قارورة تولة كريستالية 12 مل",
+          "quantity": 89,
+          "unit_price": "0.620",
+          "line_total": "55.180"
+        },
+        {
+          "description_en": "Amber glass bottle 30 ml",
+          "description_ar": "زجاجة كهرمانية 30 مل",
+          "quantity": 322,
+          "unit_price": "0.280",
+          "line_total": "90.160"
+        }
+      ],
+      "subtotal": "220.220",
+      "vat_rate": "0.10",
+      "vat_amount": "22.022",
+      "total": "242.242",
+      "printed_total": "242.242",
+      "scanned": false
+    },
+    {
+      "id": "invoice-06",
+      "file": "invoice-06.pdf",
+      "supplier_id": "falcon",
+      "language": "en",
+      "number": "VF-2026-0292",
+      "issue_date": "2026-09-27",
+      "due_date": "2026-11-11",
+      "lines": [
+        {
+          "description_en": "Velvet pouch",
+          "description_ar": "كيس مخملي",
+          "quantity": 94,
+          "unit_price": "0.230",
+          "line_total": "21.620"
+        },
+        {
+          "description_en": "Rigid gift box, black",
+          "description_ar": "علبة هدايا صلبة سوداء",
+          "quantity": 168,
+          "unit_price": "0.665",
+          "line_total": "111.720"
+        },
+        {
+          "description_en": "Paper carry bag",
+          "description_ar": "كيس ورقي بمقبض",
+          "quantity": 499,
+          "unit_price": "0.220",
+          "line_total": "109.780"
+        }
+      ],
+      "subtotal": "243.120",
+      "vat_rate": "0.10",
+      "vat_amount": "24.312",
+      "total": "267.432",
+      "printed_total": "267.432",
+      "scanned": false
+    },
+    {
+      "id": "invoice-07",
+      "file": "invoice-07.pdf",
+      "supplier_id": "print",
+      "language": "ar",
+      "number": "PL-2026-0123",
+      "issue_date": "2026-10-09",
+      "due_date": "2026-11-08",
+      "lines": [
+        {
+          "description_en": "Leaflet inserts (pack of 250)",
+          "description_ar": "نشرات داخلية (رزمة من 250)",
+          "quantity": 10,
+          "unit_price": "5.465",
+          "line_total": "54.650"
+        },
+        {
+          "description_en": "Printed bottle labels (roll of 500)",
+          "description_ar": "ملصقات قوارير مطبوعة (لفة من 500)",
+          "quantity": 9,
+          "unit_price": "7.225",
+          "line_total": "65.025"
+        },
+        {
+          "description_en": "Gift box stickers (sheet set)",
+          "description_ar": "ملصقات علب الهدايا (طقم)",
+          "quantity": 13,
+          "unit_price": "3.585",
+          "line_total": "46.605"
+        }
+      ],
+      "subtotal": "166.280",
+      "vat_rate": "0.10",
+      "vat_amount": "16.628",
+      "total": "182.908",
+      "printed_total": "182.908",
+      "scanned": false
+    },
+    {
+      "id": "invoice-08",
+      "file": "invoice-08.pdf",
+      "supplier_id": "alcohol",
+      "language": "en",
+      "number": "SK-2026-0287",
+      "issue_date": "2026-10-15",
+      "due_date": "2026-11-14",
+      "lines": [
+        {
+          "description_en": "Perfumer's alcohol base (20 L)",
+          "description_ar": "كحول أساس للعطور (20 لترًا)",
+          "quantity": 2,
+          "unit_price": "31.300",
+          "line_total": "62.600"
+        },
+        {
+          "description_en": "Fixative solution (1 L)",
+          "description_ar": "محلول مثبت للعطر (1 لتر)",
+          "quantity": 12,
+          "unit_price": "5.690",
+          "line_total": "68.280"
+        }
+      ],
+      "subtotal": "130.880",
+      "vat_rate": "0.10",
+      "vat_amount": "13.088",
+      "total": "143.968",
+      "printed_total": "143.968",
+      "scanned": true
+    },
+    {
+      "id": "invoice-09",
+      "file": "invoice-09.pdf",
+      "supplier_id": "glass",
+      "language": "bi",
+      "number": "GQ-2026-0161",
+      "issue_date": "2026-10-15",
+      "due_date": "2026-11-14",
+      "lines": [
+        {
+          "description_en": "Amber glass bottle 30 ml",
+          "description_ar": "زجاجة كهرمانية 30 مل",
+          "quantity": 230,
+          "unit_price": "0.325",
+          "line_total": "74.750"
+        },
+        {
+          "description_en": "Clear glass perfume bottle 50 ml",
+          "description_ar": "زجاجة عطر شفافة 50 مل",
+          "quantity": 343,
+          "unit_price": "0.430",
+          "line_total": "147.490"
+        },
+        {
+          "description_en": "Gold spray cap",
+          "description_ar": "غطاء رذاذ ذهبي",
+          "quantity": 375,
+          "unit_price": "0.090",
+          "line_total": "33.750"
+        },
+        {
+          "description_en": "Crystal tola bottle 12 ml",
+          "description_ar": "قارورة تولة كريستالية 12 مل",
+          "quantity": 48,
+          "unit_price": "0.745",
+          "line_total": "35.760"
+        }
+      ],
+      "subtotal": "291.750",
+      "vat_rate": "0.10",
+      "vat_amount": "29.175",
+      "total": "320.925",
+      "printed_total": "320.925",
+      "scanned": false
+    },
+    {
+      "id": "invoice-10",
+      "file": "invoice-10.pdf",
+      "supplier_id": "star",
+      "language": "en",
+      "number": "PS-2026-0140",
+      "issue_date": "2026-10-24",
+      "due_date": "2026-11-23",
+      "lines": [
+        {
+          "description_en": "Incense burner, ceramic",
+          "description_ar": "مبخرة خزفية",
+          "quantity": 21,
+          "unit_price": "3.370",
+          "line_total": "70.770"
+        },
+        {
+          "description_en": "Charcoal discs (box)",
+          "description_ar": "أقراص الفحم (علبة)",
+          "quantity": 52,
+          "unit_price": "0.955",
+          "line_total": "49.660"
+        }
+      ],
+      "subtotal": "120.430",
+      "vat_rate": "0.10",
+      "vat_amount": "12.043",
+      "total": "132.473",
+      "printed_total": "132.473",
+      "scanned": false
+    },
+    {
+      "id": "invoice-11",
+      "file": "invoice-11.pdf",
+      "supplier_id": "oils",
+      "language": "ar",
+      "number": "OW-2026-0305",
+      "issue_date": "2026-11-04",
+      "due_date": "2026-12-19",
+      "lines": [
+        {
+          "description_en": "Rose oil concentrate (250 ml)",
+          "description_ar": "مركز زيت الورد (250 مل)",
+          "quantity": 7,
+          "unit_price": "15.505",
+          "line_total": "108.535"
+        },
+        {
+          "description_en": "Oud oil blend (100 ml)",
+          "description_ar": "خلطة دهن العود (100 مل)",
+          "quantity": 3,
+          "unit_price": "20.475",
+          "line_total": "61.425"
+        }
+      ],
+      "subtotal": "169.960",
+      "vat_rate": "0.10",
+      "vat_amount": "16.996",
+      "total": "186.956",
+      "printed_total": "186.956",
+      "scanned": false
+    },
+    {
+      "id": "invoice-12",
+      "file": "invoice-12.pdf",
+      "supplier_id": "glass",
+      "language": "ar",
+      "number": "GQ-2026-0163",
+      "issue_date": "2026-12-07",
+      "due_date": "2027-01-06",
+      "lines": [
+        {
+          "description_en": "Amber glass bottle 30 ml",
+          "description_ar": "زجاجة كهرمانية 30 مل",
+          "quantity": 191,
+          "unit_price": "0.335",
+          "line_total": "63.985"
+        },
+        {
+          "description_en": "Crystal tola bottle 12 ml",
+          "description_ar": "قارورة تولة كريستالية 12 مل",
+          "quantity": 36,
+          "unit_price": "0.535",
+          "line_total": "19.260"
+        },
+        {
+          "description_en": "Clear glass perfume bottle 50 ml",
+          "description_ar": "زجاجة عطر شفافة 50 مل",
+          "quantity": 211,
+          "unit_price": "0.230",
+          "line_total": "48.530"
+        },
+        {
+          "description_en": "Gold spray cap",
+          "description_ar": "غطاء رذاذ ذهبي",
+          "quantity": 233,
+          "unit_price": "0.100",
+          "line_total": "23.300"
+        }
+      ],
+      "subtotal": "155.075",
+      "vat_rate": "0.10",
+      "vat_amount": "15.508",
+      "total": "170.583",
+      "printed_total": "180.583",
+      "scanned": false
+    },
+    {
+      "id": "invoice-13",
+      "file": "invoice-13.pdf",
+      "supplier_id": "oils",
+      "language": "en",
+      "number": "OW-2026-0309",
+      "issue_date": "2026-12-10",
+      "due_date": "2027-01-24",
+      "lines": [
+        {
+          "description_en": "Amber oil (250 ml)",
+          "description_ar": "زيت العنبر (250 مل)",
+          "quantity": 8,
+          "unit_price": "7.155",
+          "line_total": "57.240"
+        },
+        {
+          "description_en": "White musk oil (500 ml)",
+          "description_ar": "زيت المسك الأبيض (500 مل)",
+          "quantity": 2,
+          "unit_price": "9.985",
+          "line_total": "19.970"
+        }
+      ],
+      "subtotal": "77.210",
+      "vat_rate": "0.10",
+      "vat_amount": "7.721",
+      "total": "84.931",
+      "printed_total": "84.931",
+      "scanned": false
+    },
+    {
+      "id": "invoice-14",
+      "file": "invoice-14.pdf",
+      "supplier_id": "star",
+      "language": "ar",
+      "number": "PS-2026-0146",
+      "issue_date": "2026-12-12",
+      "due_date": "2027-01-11",
+      "lines": [
+        {
+          "description_en": "Charcoal discs (box)",
+          "description_ar": "أقراص الفحم (علبة)",
+          "quantity": 16,
+          "unit_price": "1.035",
+          "line_total": "16.560"
+        },
+        {
+          "description_en": "Bakhoor chips (250 g)",
+          "description_ar": "رقائق البخور (250 غم)",
+          "quantity": 22,
+          "unit_price": "6.450",
+          "line_total": "141.900"
+        }
+      ],
+      "subtotal": "158.460",
+      "vat_rate": "0.10",
+      "vat_amount": "15.846",
+      "total": "174.306",
+      "printed_total": "174.306",
+      "scanned": false
+    },
+    {
+      "id": "invoice-15",
+      "file": "invoice-15.pdf",
+      "supplier_id": "alcohol",
+      "language": "bi",
+      "number": "SK-2026-0294",
+      "issue_date": "2026-12-16",
+      "due_date": "2027-01-15",
+      "lines": [
+        {
+          "description_en": "Fixative solution (1 L)",
+          "description_ar": "محلول مثبت للعطر (1 لتر)",
+          "quantity": 8,
+          "unit_price": "5.615",
+          "line_total": "44.920"
+        },
+        {
+          "description_en": "Perfumer's alcohol base (20 L)",
+          "description_ar": "كحول أساس للعطور (20 لترًا)",
+          "quantity": 4,
+          "unit_price": "31.475",
+          "line_total": "125.900"
+        }
+      ],
+      "subtotal": "170.820",
+      "vat_rate": "0.10",
+      "vat_amount": "17.082",
+      "total": "187.902",
+      "printed_total": "187.902",
+      "scanned": false
+    }
+  ]
+}
